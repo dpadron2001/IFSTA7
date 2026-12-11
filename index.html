@@ -58,7 +58,7 @@ function go(v){view=v;render()}
 function hdr(){return `<div class="row sp"><h1>IFSTA 7</h1><div class="row"><button class="sm" onclick="S.lang=S.lang==='es'?'en':'es';save();render()">${S.lang==='es'?'EN':'ES'}</button><button class="sm" aria-label="${ui('theme')}" onclick="S.theme=theme()==='dark'?'light':'dark';save();render()">◐</button></div></div>`}
 function render(){theme();document.documentElement.lang=S.lang;const A=document.getElementById('app');
  if(view==='home')A.innerHTML=hdr()+homeV()+nav();else if(view==='prac')A.innerHTML=hdr()+pracV()+nav();else if(view==='prog')A.innerHTML=hdr()+progV()+nav();}
-function unitOpen(i){return i===0||!!S.chk[UNITS[i-1].id]}
+function unitOpen(i){return i===0||!!S.chk[UNITS[i-1].id]||UNITS[i].lessons.some(l=>S.done[UNITS[i].id+l.id])}
 function homeV(){const d=Math.max(0,Math.ceil((new Date('2027-08-07')-new Date())/864e5));const g=!!S.days[today()];
  let h=`<div class="card"><div class="big">${d}</div><div class="mute">${ui('days')}</div></div>
  <div class="row"><div class="card stat"><div class="big">${S.streak}</div><div class="mute">${ui('streak')}</div></div><div class="card stat"><div class="big">${S.pts}</div><div class="mute">${ui('pts')}</div></div></div>
@@ -75,7 +75,7 @@ function pracV(){return `<h2>${ui('prac')}</h2>
  <button class="opt" onclick="missRev()">${ui('miss')} (${Object.keys(S.miss).length})</button>
  <button class="opt" onclick="quick()">${ui('quick')}</button>`}
 function progV(){let h=`<h2>${ui('skills')}</h2>`;const names={};ALL.forEach(q=>names[q.s]=1);
- Object.keys(names).forEach(s=>{const [r,t]=S.sk[s]||[0,0];const p=t?Math.round(100*r/t):0;h+=`<div class="card"><div class="row sp"><b>${s}</b><span>${t?p+'% '+ui('acc'):'—'}</span></div><div class="trim" style="margin-top:8px"><i style="width:${p}%"></i></div></div>`});
+ Object.keys(names).forEach(s=>{const [r,t]=S.sk[s]||[0,0];const p=t?Math.round(100*r/t):0;h+=`<div class="card"><div class="row sp"><b>${S.lang==='en'?(SKEN[s]||s):s}</b><span>${t?p+'% '+ui('acc'):'—'}</span></div><div class="trim" style="margin-top:8px"><i style="width:${p}%"></i></div></div>`});
  return h+`<div class="card row"><div class="stat"><div class="big">${S.streak}</div><div class="mute">${ui('streak')}</div></div><div class="stat"><div class="big">${S.pts}</div><div class="mute">${ui('pts')}</div></div></div>`}
 // ---- runner
 function startLesson(ui_,li){const u=UNITS[ui_],l=u.lessons[li];run(l.ex.slice(),{key:u.id+l.id,cards:l.cards,type:'lesson'})}
