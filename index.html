@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>IFSTA 7</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#12233A"><meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#E9EEF2;--card:#fff;--ink:#12233A;--mute:#52627A;--line:#C5D0DB;--pri:#12233A;--onpri:#fff;--ok:#17703F;--bad:#B52A1B;--okbg:#DCF0E3;--badbg:#F7DDD8;--trim:#D4E21F}
+[data-t=dark]{--bg:#0E1622;--card:#17222F;--ink:#E8EDF3;--mute:#9DB0C4;--line:#2B3A4B;--pri:#D4E21F;--onpri:#0E1622;--ok:#5ED28F;--bad:#FF8F7D;--okbg:#14382A;--badbg:#45211C}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:18px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#app{max-width:640px;margin:0 auto;padding:16px 16px 96px}
+h1,h2,h3{font-family:"Arial Narrow","Roboto Condensed",system-ui,sans-serif;font-stretch:condensed;letter-spacing:.2px;margin:0}
+h1{font-size:30px}h2{font-size:24px;margin:20px 0 8px}h3{font-size:20px}
+.row{display:flex;gap:10px;align-items:center}.sp{justify-content:space-between}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+button,select{font:inherit;color:inherit}
+button{min-height:54px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:12px 16px;width:100%;text-align:left;cursor:pointer}
+button.pri{background:var(--pri);color:var(--onpri);border-color:var(--pri);font-weight:700;text-align:center}
+button.sm{width:auto;min-height:44px;padding:8px 14px}
+button:disabled{opacity:.45}
+button:focus-visible,select:focus-visible{outline:3px solid var(--trim);outline-offset:2px}
+.opt{margin:10px 0;display:block}.opt.ok{background:var(--okbg);border-color:var(--ok)}.opt.no{background:var(--badbg);border-color:var(--bad)}
+.trim{height:14px;border-radius:7px;overflow:hidden;background:var(--line)}
+.trim i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--trim) 0 16px,#C9CED4 16px 20px)}
+.mute{color:var(--mute);font-size:15px}.big{font-size:34px;font-weight:800;font-family:"Arial Narrow",system-ui,sans-serif}
+.stat{flex:1;text-align:center;padding:12px 6px}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+.nav button{border:0;border-radius:0;text-align:center;font-weight:600;background:none}.nav button.on{color:var(--bad);box-shadow:inset 0 4px 0 var(--trim)}
+.fb{padding:14px;border-radius:12px;margin:12px 0;font-weight:600}.fb.ok{background:var(--okbg);color:var(--ok)}.fb.no{background:var(--badbg);color:var(--bad)}
+select{width:100%;min-height:50px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);padding:8px;margin:4px 0 14px}
+.chip{display:inline-block;padding:10px 14px;margin:5px 5px 5px 0;border:1.5px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer}
+#sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;z-index:9}
+#sheet>div{background:var(--bg);width:100%;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
+pre{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;overflow:auto;font-size:15px}
+@media(prefers-reduced-motion:no-preference){button{transition:background .15s}}
+</style></head><body>
+<div id="app"></div><div id="sheet"></div>
+<script src="data.js"></script>
+<script>
+const D={lang:'es',theme:null,pts:0,streak:0,last:'',done:{},chk:{},sk:{},miss:{},days:{}};
+let S;try{S=Object.assign({},D,JSON.parse(localStorage.getItem('ifsta7')||'{}'))}catch(e){S=Object.assign({},D)}
+const save=()=>{try{localStorage.setItem('ifsta7',JSON.stringify(S))}catch(e){}};
+const UI={
+ es:{home:'Inicio',prac:'Práctica',prog:'Progreso',days:'días para el examen (7 ago 2027)',streak:'Racha',pts:'Puntos',goal:'Meta de hoy',goalDone:'¡Lección de hoy completa!',goalTodo:'Completa 1 lección',lesson:'Lección',check:'Checkpoint',locked:'Bloqueado',start:'Empezar',next:'Siguiente',cont:'Continuar',verify:'Comprobar',explain:'Explicar la respuesta',good:'¡Correcto!',bad:'Incorrecto',leave:'¿Salir de la lección? Perderás el avance de esta lección.',close:'Cerrar',rightWas:'Respuesta correcta',score:'Resultado',passC:'¡Checkpoint superado! Se abre la siguiente unidad.',failC:'Necesitas al menos 2 de 3 para abrir la siguiente unidad. Inténtalo otra vez.',weak:'Repasar mi habilidad más débil',miss:'Repasar mis errores',quick:'Repaso rápido (5 min)',none:'Aún no hay preguntas para repasar. Completa una lección primero.',nomiss:'No tienes errores pendientes.',skills:'Habilidades',acc:'aciertos',tapOrder:'Toca los pasos en el orden correcto.',reset:'Reiniciar',pick:'— elige —',exam:'Examen final: se agrega después del piloto.',theme:'Tema',finish:'Terminar',unit:'Unidad'},
+ en:{home:'Home',prac:'Practice',prog:'Progress',days:'days to the exam (Aug 7, 2027)',streak:'Streak',pts:'Points',goal:'Today’s goal',goalDone:'Today’s lesson is done!',goalTodo:'Complete 1 lesson',lesson:'Lesson',check:'Checkpoint',locked:'Locked',start:'Start',next:'Next',cont:'Continue',verify:'Check',explain:'Explain the answer',good:'Correct!',bad:'Incorrect',leave:'Leave the lesson? You will lose progress in this lesson.',close:'Close',rightWas:'Correct answer',score:'Score',passC:'Checkpoint passed! The next unit is open.',failC:'You need at least 2 of 3 to open the next unit. Try again.',weak:'Review my weakest skill',miss:'Review my mistakes',quick:'Quick review (5 min)',none:'No questions to review yet. Complete a lesson first.',nomiss:'You have no pending mistakes.',skills:'Skills',acc:'correct',tapOrder:'Tap the steps in the correct order.',reset:'Reset',pick:'— choose —',exam:'Final exam: added after the pilot.',theme:'Theme',finish:'Finish',unit:'Unit'}};
+const ui=k=>UI[S.lang][k], tx=a=>a[S.lang==='es'?0:1];
+const today=()=>new Date().toISOString().slice(0,10);
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+// flat question list with ids
+const ALL=[];
+UNITS.forEach(u=>{u.lessons.forEach(l=>l.ex.forEach((q,i)=>{q.id=u.id+l.id+i;q.u=u.id;q.l=l.id;ALL.push(q)}));u.check.forEach((q,i)=>{q.id=u.id+'c'+i;q.u=u.id;q.l='c';ALL.push(q)})});
+const byId=id=>ALL.find(q=>q.id===id);
+let view='home',R=null;
+function theme(){const t=S.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.t=t;return t}
+function nav(){return `<div class="nav">${[['home','home'],['prac','prac'],['prog','prog']].map(([v,k])=>`<button class="${view===v?'on':''}" onclick="go('${v}')">${ui(k)}</button>`).join('')}</div>`}
+function go(v){view=v;render()}
+function hdr(){return `<div class="row sp"><h1>IFSTA 7</h1><div class="row"><button class="sm" onclick="S.lang=S.lang==='es'?'en':'es';save();render()">${S.lang==='es'?'EN':'ES'}</button><button class="sm" aria-label="${ui('theme')}" onclick="S.theme=theme()==='dark'?'light':'dark';save();render()">◐</button></div></div>`}
+function render(){theme();document.documentElement.lang=S.lang;const A=document.getElementById('app');
+ if(view==='home')A.innerHTML=hdr()+homeV()+nav();else if(view==='prac')A.innerHTML=hdr()+pracV()+nav();else if(view==='prog')A.innerHTML=hdr()+progV()+nav();}
+function unitOpen(i){return i===0||!!S.chk[UNITS[i-1].id]}
+function homeV(){const d=Math.max(0,Math.ceil((new Date('2027-08-07')-new Date())/864e5));const g=!!S.days[today()];
+ let h=`<div class="card"><div class="big">${d}</div><div class="mute">${ui('days')}</div></div>
+ <div class="row"><div class="card stat"><div class="big">${S.streak}</div><div class="mute">${ui('streak')}</div></div><div class="card stat"><div class="big">${S.pts}</div><div class="mute">${ui('pts')}</div></div></div>
+ <div class="card"><b>${ui('goal')}</b><div class="mute">${g?ui('goalDone'):ui('goalTodo')}</div><div class="trim" style="margin-top:8px"><i style="width:${g?100:0}%"></i></div></div>`;
+ UNITS.forEach((u,ui_)=>{const open=unitOpen(ui_);h+=`<h2>${ui('unit')} ${ui_+1}: ${tx(u.name)}</h2>`;
+  u.lessons.forEach((l,li)=>{const prev=li===0||S.done[u.id+u.lessons[li-1].id];const ok=open&&prev;
+   h+=`<button class="opt" ${ok?'':'disabled'} onclick="startLesson(${ui_},${li})">${S.done[u.id+l.id]?'✓ ':''}${ui('lesson')} ${li+1}: ${tx(l.name)}${ok?'':' · '+ui('locked')}</button>`});
+  const cOk=open&&u.lessons.every(l=>S.done[u.id+l.id]);
+  h+=`<button class="opt" ${cOk?'':'disabled'} onclick="startCheck(${ui_})">${S.chk[u.id]?'✓ ':''}${ui('check')}${cOk?'':' · '+ui('locked')}</button>`});
+ return h+`<p class="mute">${ui('exam')}</p>`}
+function pool(){return ALL.filter(q=>S.done[q.u+q.l]||(q.l==='c'&&S.chk[q.u])||(S.sk[q.s]))}
+function pracV(){return `<h2>${ui('prac')}</h2>
+ <button class="opt" onclick="weak()">${ui('weak')}</button>
+ <button class="opt" onclick="missRev()">${ui('miss')} (${Object.keys(S.miss).length})</button>
+ <button class="opt" onclick="quick()">${ui('quick')}</button>`}
+function progV(){let h=`<h2>${ui('skills')}</h2>`;const names={};ALL.forEach(q=>names[q.s]=1);
+ Object.keys(names).forEach(s=>{const [r,t]=S.sk[s]||[0,0];const p=t?Math.round(100*r/t):0;h+=`<div class="card"><div class="row sp"><b>${s}</b><span>${t?p+'% '+ui('acc'):'—'}</span></div><div class="trim" style="margin-top:8px"><i style="width:${p}%"></i></div></div>`});
+ return h+`<div class="card row"><div class="stat"><div class="big">${S.streak}</div><div class="mute">${ui('streak')}</div></div><div class="stat"><div class="big">${S.pts}</div><div class="mute">${ui('pts')}</div></div></div>`}
+// ---- runner
+function startLesson(ui_,li){const u=UNITS[ui_],l=u.lessons[li];run(l.ex.slice(),{key:u.id+l.id,cards:l.cards,type:'lesson'})}
+function startCheck(ui_){const u=UNITS[ui_];run(u.check.slice(),{key:u.id,cards:[],type:'check',unit:u.id})}
+function weak(){const p=pool();if(!p.length)return alert(ui('none'));const m={};p.forEach(q=>m[q.s]=1);let w=null,wp=2;Object.keys(m).forEach(s=>{const [r,t]=S.sk[s]||[0,0];const a=t?r/t:0;if(a<wp){wp=a;w=s}});run(shuf(p.filter(q=>q.s===w)).slice(0,5),{type:'prac'})}
+function missRev(){const q=Object.keys(S.miss).map(byId).filter(Boolean);if(!q.length)return alert(ui('nomiss'));run(shuf(q).slice(0,8),{type:'prac'})}
+function quick(){const p=pool();if(!p.length)return alert(ui('none'));run(shuf(p).slice(0,5),{type:'prac'})}
+function run(qs,o){R={qs,o,i:0,ok:0,ci:0,cards:o.cards||[],busy:false};R.cards.length?cardV():qV()}
+function bar(){return `<div class="row sp"><button class="sm" onclick="if(confirm(ui('leave'))){R=null;render()}" aria-label="x">✕</button><div style="flex:1"><div class="trim"><i style="width:${Math.round(100*(R.i)/R.qs.length)}%"></i></div></div></div>`}
+function cardV(){const A=document.getElementById('app');A.innerHTML=bar()+`<div class="card"><p>${tx(R.cards[R.ci])}</p></div><button class="pri" onclick="R.ci++;R.ci<R.cards.length?cardV():qV()">${ui('next')}</button>`}
+function qV(){const q=R.qs[R.i],A=document.getElementById('app');R.q=q;R.fb=false;let b='';
+ if(q.t==='mc'){R.opts=shuf(q.o.map((o,i)=>i));b=R.opts.map((oi,k)=>`<button class="opt" id="o${k}" onclick="ansMC(${k})">${tx(q.o[oi][0])}</button>`).join('')}
+ else if(q.t==='or'){R.pool=shuf(q.items.map((x,i)=>i));if(R.pool.join()===q.items.map((x,i)=>i).join())R.pool.reverse();R.sel=[];b=`<p class="mute">${ui('tapOrder')}</p><div id="chosen"></div><div id="pool"></div><div class="row" style="margin-top:12px"><button class="sm" onclick="R.sel=[];ordDraw()">${ui('reset')}</button><button class="pri" id="chk" onclick="ansOR()">${ui('verify')}</button></div>`}
+ else{R.rs=shuf(q.pairs.map((p,i)=>i));b=q.pairs.map((p,i)=>`<div><b>${tx(p[0])}</b><select id="m${i}"><option value="">${ui('pick')}</option>${R.rs.map(j=>`<option value="${j}">${tx(q.pairs[j][1])}</option>`).join('')}</select></div>`).join('')+`<button class="pri" id="chk" onclick="ansMA()">${ui('verify')}</button>`}
+ A.innerHTML=bar()+`<h3 style="margin:14px 0">${tx(q.q)}</h3>${b}<div id="fb"></div>`;if(q.t==='or')ordDraw()}
+function ordDraw(){const q=R.q;document.getElementById('chosen').innerHTML=R.sel.map((i,k)=>`<span class="chip" onclick="R.sel.splice(${k},1);ordDraw()">${k+1}. ${tx(q.items[i])}</span>`).join('');document.getElementById('pool').innerHTML=R.pool.filter(i=>!R.sel.includes(i)).map(i=>`<span class="chip" onclick="R.sel.push(${i});ordDraw()">${tx(q.items[i])}</span>`).join('')}
+function ansMC(k){if(R.fb)return;const q=R.q;const ok=R.opts[k]===q.c;R.opts.forEach((oi,j)=>{const e=document.getElementById('o'+j);e.disabled=true;if(oi===q.c)e.classList.add('ok');else if(j===k)e.classList.add('no')});done(ok)}
+function ansOR(){if(R.fb)return;const q=R.q;if(R.sel.length!==q.items.length)return;const ok=R.sel.every((v,i)=>v===i);document.getElementById('chk').disabled=true;done(ok)}
+function ansMA(){if(R.fb)return;const q=R.q;const v=q.pairs.map((p,i)=>document.getElementById('m'+i).value);if(v.some(x=>x===''))return;let ok=true;q.pairs.forEach((p,i)=>{const e=document.getElementById('m'+i);if(+v[i]!==i){ok=false;e.style.borderColor='var(--bad)'}else e.style.borderColor='var(--ok)';e.disabled=true});document.getElementById('chk').disabled=true;done(ok)}
+function done(ok){R.fb=true;const q=R.q;const s=S.sk[q.s]||[0,0];s[1]++;if(ok){s[0]++;S.pts+=10;R.ok++;delete S.miss[q.id]}else S.miss[q.id]=1;S.sk[q.s]=s;save();
+ document.getElementById('fb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?ui('good'):ui('bad')}</div>${ok?'':`<button class="opt" onclick="explain()">${ui('explain')}</button>`}<button class="pri" onclick="nextQ()">${R.i+1<R.qs.length?ui('cont'):ui('finish')}</button>`}
+function nextQ(){R.i++;R.i<R.qs.length?qV():end()}
+function explain(){const q=R.q,sh=document.getElementById('sheet');let h='';
+ if(q.t==='mc')h=q.o.map((o,i)=>`<div class="fb ${i===q.c?'ok':'no'}"><b>${tx(o[0])}</b><br><span style="font-weight:400">${tx(o[1])}</span></div>`).join('');
+ else if(q.t==='or')h=`<p>${tx(q.e)}</p>`+q.items.map((x,i)=>`<div class="chip">${i+1}. ${tx(x)}</div>`).join('');
+ else h=`<p>${tx(q.e)}</p>`+q.pairs.map(p=>`<div class="fb ok">${tx(p[0])} → ${tx(p[1])}</div>`).join('');
+ sh.innerHTML=`<div><h3>${ui('explain')}</h3><p>${tx(q.q)}</p>${h}<button class="pri" onclick="document.getElementById('sheet').style.display='none'">${ui('close')}</button></div>`;sh.style.display='flex'}
+function streak(){const t=today();if(S.last===t)return;const y=new Date(Date.now()-864e5).toISOString().slice(0,10);S.streak=S.last===y?S.streak+1:1;S.last=t}
+function end(){const o=R.o,n=R.qs.length;let msg='';S.days[today()]=1;streak();
+ if(o.type==='lesson')S.done[o.key]=true;
+ if(o.type==='check'){if(R.ok/n>=2/3-1e-9){S.chk[o.key]=true;msg=ui('passC')}else msg=ui('failC')}
+ save();document.getElementById('app').innerHTML=`<h2>${ui('score')}</h2><div class="card"><div class="big">${R.ok}/${n}</div><p>${msg}</p></div><button class="pri" onclick="R=null;view='home';render()">${ui('home')}</button>`}
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
