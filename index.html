@@ -37,6 +37,7 @@ pre{background:var(--card);border:1px solid var(--line);border-radius:10px;paddi
 </style></head><body>
 <div id="app"></div><div id="sheet"></div>
 <script src="data.js"></script>
+<script src="data2.js"></script>
 <script>
 const D={lang:'es',theme:null,pts:0,streak:0,last:'',done:{},chk:{},sk:{},miss:{},days:{}};
 let S;try{S=Object.assign({},D,JSON.parse(localStorage.getItem('ifsta7')||'{}'))}catch(e){S=Object.assign({},D)}
@@ -49,7 +50,7 @@ const today=()=>new Date().toISOString().slice(0,10);
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 // flat question list with ids
 const ALL=[];
-UNITS.forEach(u=>{u.lessons.forEach(l=>l.ex.forEach((q,i)=>{q.id=u.id+l.id+i;q.u=u.id;q.l=l.id;ALL.push(q)}));u.check.forEach((q,i)=>{q.id=u.id+'c'+i;q.u=u.id;q.l='c';ALL.push(q)})});
+UNITS.forEach(u=>{u.lessons.forEach(l=>l.ex.forEach((q,i)=>{q.id=u.id+l.id+i;q.u=u.id;q.l=l.id;ALL.push(q)}));u.check.forEach((q,i)=>{q.id=u.id+'c'+i;q.u=u.id;q.l='c';ALL.push(q)});(u.pool||[]).forEach((q,i)=>{q.id=u.id+'p'+i;q.u=u.id;q.l='p';ALL.push(q)})});
 const byId=id=>ALL.find(q=>q.id===id);
 let view='home',R=null;
 function theme(){const t=S.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.t=t;return t}
@@ -69,7 +70,8 @@ function homeV(){const d=Math.max(0,Math.ceil((new Date('2027-08-07')-new Date()
   const cOk=open&&u.lessons.every(l=>S.done[u.id+l.id]);
   h+=`<button class="opt" ${cOk?'':'disabled'} onclick="startCheck(${ui_})">${S.chk[u.id]?'✓ ':''}${ui('check')}${cOk?'':' · '+ui('locked')}</button>`});
  return h+`<p class="mute">${ui('exam')}</p>`}
-function pool(){return ALL.filter(q=>S.done[q.u+q.l]||(q.l==='c'&&S.chk[q.u])||(S.sk[q.s]))}
+function started(u){return !!(S.chk[u]||UNITS.find(x=>x.id===u).lessons.some(l=>S.done[u+l.id]))}
+function pool(){return ALL.filter(q=>started(q.u))}
 function pracV(){return `<h2>${ui('prac')}</h2>
  <button class="opt" onclick="weak()">${ui('weak')}</button>
  <button class="opt" onclick="missRev()">${ui('miss')} (${Object.keys(S.miss).length})</button>
