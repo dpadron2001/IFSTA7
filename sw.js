@@ -1,5 +1,5 @@
-const C='ifsta7-v3';
-const FILES=['./','index.html','data.js','data2.js','manifest.json','icon.svg','icon-192.png','icon-512.png'];
+const C='ifsta7-v4';
+const FILES=['./','index.html','data.js','data2.js','data3.js','data3b.js','data3c.js','data3d.js','manifest.json','icon.svg','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 // Online: fetch the newest files and refresh the saved copy. Offline: use the saved copy.
